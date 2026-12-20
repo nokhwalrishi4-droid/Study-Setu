@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySetu — 2026 Live Quiz & AI</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- PDF.js for PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // ==================== COHERE AI CONFIG (JANSETU) ====================
+    const REACT_AI_CONFIG = {
+      endpoint: 'https://api.cohere.ai/compatibility/v1/chat/completions',
+      apiKey: 'F6rOc6mb9zXIbOfr69RfyBgFbBMMZ78HCbpLmyGa',
+      model: 'command-a-03-2025'
+    };
+
+    // ==================== INLINE SVG LOGO ====================
+    window.STUDYSETU_LOGO_SVG = `
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+        <defs>
+          <linearGradient id="ssGrad26" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF6B2C"/>
+            <stop offset="60%" stop-color="#FF8E53"/>
+            <stop offset="100%" stop-color="#FFA877"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="28" fill="#FFF7F2"/>
+        <polygon points="60,18 98,35 60,52 22,35" fill="#1E1B4B"/>
+        <path d="M40 44v13c0 5 9 9 20 9s20-4 20-9V44" fill="#25215C"/>
+        <line x1="94" y1="36" x2="94" y2="56" stroke="#FF6B2C" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="94" cy="58" r="4" fill="#FF6B2C"/>
+        <path d="M24 68c12-6 26-4 36 4 10-8 24-10 36-4v26c-12-6-26-4-36 4-10-8-24-10-36-4V68z" fill="url(#ssGrad26)"/>
+        <path d="M60 72v26" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+        <path d="M60 55l2.8 5.4 5.4 2.8-5.4 2.8-2.8 5.4-2.8-5.4-5.4-2.8 5.4-2.8z" fill="#FFE047"/>
+      </svg>
+    `;
+  </script>
+
+  <style>
+    :root {
+      --bg-cream: #FFF7F2;
+      --brand-100: #FFECE0;
+      --brand-200: #FFD4BA;
+      --brand-500: #FF6B2C;
+      --brand-600: #FF8E53;
+      --navy-900: #1E1B4B;
+      --navy-800: #25215C;
+      --green-bg: #ECFDF5;
+      --green-bd: #10B981;
+      --green-tx: #065F46;
+      --red-bg: #FEF2F2;
+      --red-bd: #EF4444;
+      --red-tx: #991B1B;
+      --shadow-card: 0 8px 26px rgba(30, 27, 75, 0.08);
+      --shadow-soft: 0 16px 40px rgba(30, 27, 75, 0.14);
+      --shadow-orange: 0 10px 26px -6px rgba(255, 107, 44, 0.48);
+      --nav-h: 68px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      background: #F3E6DE;
+      color: var(--navy-900);
+    }
+    button, input, textarea, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+    .hidden { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile-First Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-cream);
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 28px 72px rgba(30, 27, 75, 0.2);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--nav-h) + 14px);
+    }
+
+    /* Bold Yellow Marker Highlight */
+    .marker-highlight {
+      display: inline;
+      background: linear-gradient(180deg, #FFE047 0%, #FFEC70 100%);
+      padding: 0.12em 0.36em;
+      border-radius: 0.3em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      font-weight: 800;
+      color: #1E1B4B;
+      line-height: 1.55;
+    }
+
+    /* 4 Distinct Multi-Color Marker Highlights */
+    .hl-yellow, .hl-blue, .hl-green, .hl-orange {
+      display: inline;
+      padding: 0.12em 0.38em;
+      border-radius: 0.32em;
+      font-weight: 800;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      line-height: 1.55;
+    }
+    .hl-yellow { background: #FEF08A; color: #1E1B4B; }
+    .hl-blue   { background: #DBEAFE; color: #1E3A8A; }
+    .hl-green  { background: #DCFCE7; color: #14532D; }
+    .hl-orange { background: #FFEDD5; color: #9A3412; }
+
+    /* Clean Styled AI Bullet & Section Cards */
+    .ai-sec-card {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+    .ai-sec-card.sec-formula { background: #FEFCE8; border-color: #FDE047; }
+    .ai-sec-card.sec-steps   { background: #EFF6FF; border-color: #BFDBFE; }
+    .ai-sec-card.sec-tip     { background: #FFF7ED; border-color: #FDBA74; }
+    .ai-sec-card.sec-ans     { background: #F0FDF4; border-color: #86EFAC; }
+    .ai-sec-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+      color: var(--navy-900);
+    }
+    .ai-bullet-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 5px 0;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: #FFFFFF;
+      border: 1px solid #FFECE0;
+      line-height: 1.5;
+    }
+    .ai-bullet-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #FF6B2C, #FF8E53);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid var(--brand-200);
+      padding: 10px 14px;
+    }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-left { display: flex; align-items: center; gap: 9px; cursor: pointer; min-width: 0; }
+    .header-logo {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: #FFFFFF; border: 1.5px solid var(--brand-200);
+      padding: 2px; overflow: hidden; flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; line-height: 1.1; color: var(--navy-900); }
+    .brand-sub { font-size: 10px; font-weight: 800; color: #6B7280; display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 9999px; background: #10B981; animation: pulseLive 1.4s infinite; }
+
+    .header-stats { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 10px; border-radius: 9999px;
+      font-size: 11px; font-weight: 800;
+    }
+    .stat-pill.pts {
+      background: linear-gradient(135deg, #FF6B2C 0%, #FF8E53 100%);
+      color: #FFFFFF; box-shadow: 0 4px 12px rgba(255, 107, 44, 0.36);
+    }
+    .stat-pill.rank { background: var(--navy-900); color: #FFE047; cursor: pointer; }
+
+    /* Tabs */
+    .tab-pane { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 13px; }
+
+    /* Horizontal Exam & Subject Pills */
+    .pill-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .exam-pill {
+      flex-shrink: 0; padding: 8px 14px; border-radius: 9999px;
+      font-size: 11.5px; font-weight: 800;
+      background: #FFFFFF; color: var(--navy-900);
+      border: 1.5px solid var(--brand-200);
+      transition: all 0.16s ease;
+    }
+    .exam-pill.active {
+      background: linear-gradient(135deg, #FF6B2C 0%, #FF8E53 100%);
+      color: #FFFFFF; border-color: transparent;
+      box-shadow: var(--shadow-orange);
+    }
+    .sub-pill {
+      flex-shrink: 0; padding: 5px 11px; border-radius: 10px;
+      font-size: 10.5px; font-weight: 800;
+      background: var(--brand-100); color: #C2410C;
+      border: 1px solid var(--brand-200);
+    }
+    .sub-pill.active { background: var(--navy-900); color: #FFFFFF; border-color: var(--navy-900); }
+
+    /* Session Status Strip */
+    .session-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #FFFFFF; border: 1.5px solid var(--brand-200);
+      border-radius: 18px; padding: 10px 14px;
+      box-shadow: var(--shadow-card);
+      font-size: 12px; font-weight: 800;
+    }
+    .auto-ai-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 800;
+      padding: 4px 10px; border-radius: 9999px;
+      background: #EEF2FF; color: #312E81; border: 1px solid #C7D2FE;
+    }
+
+    /* Premium Quiz Card */
+    .quiz-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px 16px;
+      border: 1.5px solid var(--brand-200);
+      box-shadow: var(--shadow-soft);
+      animation: fadeSlide 0.24s ease;
+    }
+    .quiz-badges {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+    .badge-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .q-badge {
+      font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px;
+      background: var(--bg-cream); color: #C2410C; border: 1px solid var(--brand-200);
+    }
+    .q-badge.exam { background: #1E1B4B; color: #FFE047; border-color: #1E1B4B; }
+    .q-pts-badge {
+      font-size: 11px; font-weight: 800; color: #FFFFFF;
+      background: linear-gradient(135deg, #FF6B2C, #FF8E53);
+      padding: 4px 10px; border-radius: 9999px;
+    }
+
+    .question-text {
+      font-size: 16.5px; font-weight: 800; line-height: 1.48;
+      color: var(--navy-900); margin: 0 0 15px;
+    }
+
+    /* MCQ Options */
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%; text-align: left;
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 14px; border-radius: 16px;
+      background: var(--bg-cream);
+      border: 1.5px solid var(--brand-200);
+      color: var(--navy-900); font-size: 13.5px; font-weight: 800;
+      transition: all 0.16s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--brand-500); background: #FFFFFF; transform: translateY(-1px); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: #FFFFFF; border: 1.5px solid var(--brand-200);
+      color: var(--brand-500); font-size: 12.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .opt-btn.correct { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); }
+    .opt-btn.correct .opt-letter { background: var(--green-bd); border-color: var(--green-bd); color: #FFFFFF; }
+    .opt-btn.wrong { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+    .opt-btn.wrong .opt-letter { background: var(--red-bd); border-color: var(--red-bd); color: #FFFFFF; }
+
+    /* Premium Detailed Explanation Card */
+    .premium-exp-card {
+      margin-top: 14px;
+      border-radius: 20px;
+      padding: 15px;
+      border: 2px solid #10B981;
+      background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+      box-shadow: var(--shadow-card);
+      animation: fadeSlide 0.22s ease;
+    }
+    .premium-exp-card.wrong-style {
+      border-color: #EF4444;
+      background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 100%);
+    }
+    .exp-heading {
+      font-size: 14.5px; font-weight: 800; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .exp-body {
+      font-size: 13.5px; font-weight: 700; line-height: 1.65;
+      color: #1E1B4B; white-space: pre-line;
+    }
+
+    /* Strictly Locked Action Buttons */
+    .quiz-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+    .btn-primary {
+      padding: 13px 12px; border-radius: 16px;
+      background: linear-gradient(135deg, #FF6B2C 0%, #FF8E53 100%);
+      color: #FFFFFF; font-size: 13px; font-weight: 800;
+      box-shadow: var(--shadow-orange);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn-navy {
+      padding: 13px 12px; border-radius: 16px;
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+      color: #FFFFFF; font-size: 13px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn-outline {
+      padding: 12px; border-radius: 16px;
+      background: #FFFFFF; border: 1.5px solid var(--brand-200);
+      color: var(--navy-900); font-size: 12.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-locked,
+    button.btn-primary:disabled,
+    button.btn-navy:disabled {
+      background: #E5E7EB !important;
+      color: #9CA3AF !important;
+      box-shadow: none !important;
+      border: 1.5px solid #D1D5DB !important;
+      pointer-events: none !important;
+      cursor: not-allowed !important;
+    }
+
+    /* Session Ended Overlay */
+    .overlay-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(30, 27, 75, 0.62);
+      backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .session-ended-card {
+      width: 100%; max-width: 404px;
+      background: #FFFFFF; border-radius: 24px;
+      border: 2px solid var(--brand-200);
+      padding: 20px 18px; box-shadow: var(--shadow-soft);
+      animation: fadeSlide 0.24s ease;
+      max-height: 90dvh; overflow-y: auto;
+    }
+    .se-stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin: 14px 0;
+    }
+    .se-stat {
+      background: var(--bg-cream); border: 1.5px solid var(--brand-200);
+      border-radius: 16px; padding: 10px 6px; text-align: center;
+    }
+    .se-val { font-size: 18px; font-weight: 800; color: var(--navy-900); }
+    .se-lbl { font-size: 10px; font-weight: 800; color: #6B7280; margin-top: 2px; }
+    .se-btn-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+    /* Scoreboard (#1 to #1000) */
+    .my-rank-banner {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+      color: #FFFFFF; border-radius: 22px; padding: 14px 16px;
+      box-shadow: var(--shadow-soft);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .podium-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: end; }
+    .podium-card {
+      background: #FFFFFF; border: 1.5px solid var(--brand-200);
+      border-radius: 20px; padding: 12px 6px; text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .podium-card.p1 {
+      border-color: #F59E0B;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 65%);
+      transform: translateY(-6px); padding: 16px 6px;
+    }
+    .podium-avatar {
+      width: 44px; height: 44px; border-radius: 9999px; margin: 0 auto 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: #FFFFFF;
+    }
+    .lb-list-card {
+      background: #FFFFFF; border-radius: 22px; padding: 8px;
+      border: 1.5px solid var(--brand-200); box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 48dvh; overflow-y: auto;
+    }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 14px;
+      background: var(--bg-cream); border: 1px solid var(--brand-100);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .lb-row.is-me { background: #FFECE0; border: 1.5px solid var(--brand-500); }
+
+    /* AI Tab (Premium Card Style + Uploads) */
+    .ai-header-card {
+      background: #FFFFFF; border-radius: 22px; padding: 12px 14px;
+      border: 1.5px solid var(--brand-200); box-shadow: var(--shadow-card);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-box {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 11px; min-height: 220px; max-height: 50dvh; padding: 2px 0;
+    }
+    .bubble-ai {
+      background: #FFFFFF; border: 1.5px solid var(--brand-200);
+      border-radius: 22px 22px 22px 6px; padding: 15px;
+      font-size: 13px; font-weight: 700; line-height: 1.62;
+      box-shadow: var(--shadow-card); white-space: pre-line; overflow-wrap: anywhere;
+      color: var(--navy-900);
+    }
+    .bubble-ai.premium-ai-card {
+      border: 2px solid #FF8E53;
+      background: linear-gradient(180deg, #FFF7F2 0%, #FFFFFF 35%);
+    }
+    .bubble-user {
+      margin-left: auto;
+      background: linear-gradient(135deg, #FF6B2C 0%, #FF8E53 100%);
+      color: #FFFFFF; border-radius: 20px 20px 6px 20px;
+      padding: 11px 14px; font-size: 13px; font-weight: 700;
+      max-width: 86%; overflow-wrap: anywhere;
+    }
+    .attach-preview-card {
+      background: #FFFFFF; border: 1.5px dashed var(--brand-500);
+      border-radius: 16px; padding: 9px 10px;
+      display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-card);
+    }
+    .attach-thumb {
+      width: 46px; height: 46px; border-radius: 12px; object-fit: cover;
+      background: var(--bg-cream); border: 1px solid var(--brand-200);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--brand-500); font-size: 20px; flex-shrink: 0;
+    }
+    .upload-toolbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .tool-chip {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 9px 6px; border-radius: 14px;
+      background: #FFFFFF; border: 1.5px solid var(--brand-200);
+      font-size: 11.5px; font-weight: 800; color: var(--brand-500);
+      box-shadow: var(--shadow-card);
+    }
+    .chat-form {
+      display: flex; align-items: center; gap: 6px;
+      background: #FFFFFF; border: 1.5px solid var(--brand-200);
+      border-radius: 18px; padding: 7px; box-shadow: var(--shadow-card);
+    }
+    .chat-form input { flex: 1; border: none; outline: none; font-size: 13px; font-weight: 600; padding: 0 6px; min-width: 0; }
+    .mic-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--bg-cream); border: 1.5px solid var(--brand-200);
+      color: var(--brand-500); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .mic-btn.listening { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+    .chat-send {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #FF6B2C 0%, #FF8E53 100%);
+      color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Profile & Retry Queue */
+    .section-card {
+      background: #FFFFFF; border-radius: 22px; padding: 15px;
+      border: 1.5px solid var(--brand-200); box-shadow: var(--shadow-card);
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .stat-box {
+      background: var(--bg-cream); border: 1.5px solid var(--brand-200);
+      border-radius: 16px; padding: 12px; text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--navy-900); }
+    .stat-lbl { font-size: 11px; font-weight: 800; color: #6B7280; margin-top: 2px; }
+    .retry-item {
+      background: var(--bg-cream); border: 1.5px solid var(--brand-200);
+      border-radius: 16px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .form-input {
+      width: 100%; background: var(--bg-cream); border: 1.5px solid var(--brand-200);
+      border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 700;
+      color: var(--navy-900); outline: none; margin-top: 5px;
+    }
+    .lang-toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .lang-btn {
+      padding: 10px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
+      background: var(--bg-cream); border: 1.5px solid var(--brand-200); color: #4B5563;
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #FF6B2C, #FF8E53); color: #FFFFFF; border-color: transparent;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      max-width: 440px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px);
+      border-top: 1.5px solid var(--brand-200); padding: 8px 6px;
+      display: flex; align-items: center; justify-content: space-around;
+    }
+    .nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 4px; padding: 6px 4px;
+      border-radius: 14px; color: #9CA3AF; font-size: 10.5px; font-weight: 800;
+    }
+    .nav-btn i { font-size: 16px; }
+    .nav-btn.active { color: var(--brand-500); background: var(--bg-cream); }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      z-index: 120; background: var(--navy-900); color: #FFFFFF;
+      padding: 10px 18px; border-radius: 9999px; font-size: 12.5px; font-weight: 800;
+      box-shadow: var(--shadow-soft); max-width: 90vw; text-align: center;
+    }
+
+    .ai-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--brand-500); animation: bounceDot 0.9s infinite; display: inline-block; }
+
+    @keyframes pulseLive { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes bounceDot { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- STICKY HEADER -->
+    <header class="app-header">
+      <div class="header-row">
+        <div class="brand-left" onclick="switchTab('Quiz')">
+          <div id="headerLogo" class="header-logo"></div>
+          <div style="min-width:0;">
+            <div class="brand-title">StudySetu 2026</div>
+            <div class="brand-sub"><span class="live-dot"></span>Live Competitive Quiz</div>
+          </div>
+        </div>
+        <div class="header-stats">
+          <div class="stat-pill pts" title="Total Points">
+            <i class="fa-solid fa-star"></i><span id="hdrPoints">0</span>
+          </div>
+          <div class="stat-pill rank" onclick="switchTab('Scoreboard')" title="Live Rank">
+            #<span id="hdrRank">—</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: PURE LIVE QUIZ DASHBOARD ==================== -->
+    <main id="tabQuiz" class="tab-pane">
+      <!-- 2026 India & Global Exam Selector -->
+      <div id="examPills" class="pill-row no-scrollbar"></div>
+
+      <!-- Auto-mapped 2026 New Pattern Subject Pills -->
+      <div id="subjectPills" class="pill-row no-scrollbar"></div>
+
+      <!-- Session Strip (Silent Auto-AI Status) -->
+      <div class="session-strip">
+        <div>
+          <span style="color:#6B7280;">Session:</span>
+          <span id="sessScoreLbl" style="color:var(--brand-500);">0 pts</span>
+          <span style="color:#D1D5DB;margin:0 4px;">|</span>
+          <span>🔥 <span id="hdrStreak">0</span></span>
+        </div>
+        <div class="auto-ai-badge" id="autoAiStatus">
+          <i class="fa-solid fa-wand-magic-sparkles" style="color:#FF6B2C;"></i>
+          <span>Auto-AI 2026</span>
+        </div>
+      </div>
+
+      <!-- Live Quiz Card -->
+      <div id="liveQuizCard"></div>
+    </main>
+
+    <!-- ==================== TAB 2: SCOREBOARD (#1 to #1000) ==================== -->
+    <main id="tabScoreboard" class="tab-pane hidden">
+      <div id="myRankBanner" class="my-rank-banner"></div>
+      <div id="podiumWrap" class="podium-wrap"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+        <span style="font-size:12.5px;font-weight:800;">Top 1000 Live Rankings</span>
+        <button onclick="scrollToMyRank()" style="font-size:11px;font-weight:800;color:var(--brand-500);background:#FFFFFF;border:1.5px solid var(--brand-200);padding:5px 11px;border-radius:9999px;">Find Me</button>
+      </div>
+      <div id="leaderboardList" class="lb-list-card no-scrollbar"></div>
+    </main>
+
+    <!-- ==================== TAB 3: PREMIUM AI PAGE (TEXT, VOICE, PHOTO, PDF) ==================== -->
+    <main id="tabAI" class="tab-pane hidden">
+      <div class="ai-header-card">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="aiLogo" style="width:42px;height:42px;border-radius:12px;border:1.5px solid var(--brand-200);padding:2px;overflow:hidden;"></div>
+          <div>
+            <div style="font-size:15px;font-weight:800;">StudySetu AI Tutor</div>
+            <div style="font-size:10.5px;font-weight:700;color:#6B7280;">2026 Exam Pattern • Photo &amp; PDF Solver</div>
+          </div>
+        </div>
+        <span class="q-badge" style="background:#ECFDF5;color:#047857;border-color:#10B981;">Premium</span>
+      </div>
+
+      <div id="aiChatBox" class="chat-box no-scrollbar">
+        <div class="bubble-ai premium-ai-card">
+          <strong>Namaste! I am StudySetu AI (2026 Edition).</strong>
+          <span class="marker-highlight">Ask any India or Global competitive exam doubt</span> — or snap a photo / upload a PDF below for a bold, step-by-step highlighted solution!
+        </div>
+      </div>
+
+      <!-- Hidden File Inputs -->
+      <input id="inputCamera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAttachment(event,'camera')" />
+      <input id="inputPhoto" type="file" accept="image/*" class="hidden" onchange="handleAttachment(event,'photo')" />
+      <input id="inputPdf" type="file" accept=".pdf,application/pdf" class="hidden" onchange="handleAttachment(event,'pdf')" />
+
+      <div id="attachPreview" class="hidden"></div>
+
+      <div class="upload-toolbar">
+        <button type="button" class="tool-chip" onclick="document.getElementById('inputCamera').click()">
+          <i class="fa-solid fa-camera"></i><span>Camera</span>
+        </button>
+        <button type="button" class="tool-chip" onclick="document.getElementById('inputPhoto').click()">
+          <i class="fa-solid fa-image"></i><span>Photo</span>
+        </button>
+        <button type="button" class="tool-chip" onclick="document.getElementById('inputPdf').click()">
+          <i class="fa-solid fa-file-pdf"></i><span>PDF</span>
+        </button>
+      </div>
+
+      <form class="chat-form" onsubmit="handleAIChatSubmit(event)">
+        <button type="button" id="aiMicBtn" class="mic-btn" onclick="toggleVoiceInput()" title="Speak Question">
+          <i class="fa-solid fa-microphone"></i>
+        </button>
+        <input id="aiChatInput" type="text" placeholder="Ask doubt or paste question text..." />
+        <button type="submit" class="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    </main>
+
+    <!-- ==================== TAB 4: PROFILE & RETRY QUEUE ==================== -->
+    <main id="tabProfile" class="tab-pane hidden">
+      <div class="section-card" style="text-align:center;">
+        <div id="profAvatar" style="width:68px;height:68px;border-radius:9999px;background:linear-gradient(135deg,#FF6B2C,#FF8E53);color:#FFFFFF;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;border:4px solid #FFFFFF;box-shadow:var(--shadow-card);">S</div>
+        <div id="profName" style="font-size:18px;font-weight:800;">Student</div>
+        <div id="profExam" style="font-size:11.5px;font-weight:800;color:var(--brand-500);margin-top:2px;">Trending Daily 2026</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div id="stPoints" class="stat-val" style="color:var(--brand-500);">0</div><div class="stat-lbl">Total Points</div></div>
+        <div class="stat-box"><div id="stRank" class="stat-val">#—</div><div class="stat-lbl">Live Rank</div></div>
+        <div class="stat-box"><div id="stStreak" class="stat-val">0 🔥</div><div class="stat-lbl">Best Streak</div></div>
+        <div class="stat-box"><div id="stAccuracy" class="stat-val" style="color:#059669;">0%</div><div class="stat-lbl">Accuracy</div></div>
+      </div>
+
+      <!-- Saved Retry Queue -->
+      <div class="section-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:13px;font-weight:800;">Saved Retry Queue</span>
+          <span id="retryCountBadge" class="q-badge">0</span>
+        </div>
+        <div id="retryQueueList" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </div>
+
+      <div class="section-card">
+        <label style="font-size:11.5px;font-weight:800;color:#4B5563;">Display Name (Scoreboard)</label>
+        <input id="inputUserName" class="form-input" type="text" placeholder="Enter your name" />
+        <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="saveUserName()">Save Name</button>
+      </div>
+
+      <div class="section-card">
+        <div style="font-size:11.5px;font-weight:800;color:#4B5563;text-transform:uppercase;">Language Toggle (Quiz &amp; AI)</div>
+        <div class="lang-toggle-row">
+          <button class="lang-btn" data-lang="English" onclick="setAppLang('English')">English</button>
+          <button class="lang-btn" data-lang="Hindi" onclick="setAppLang('Hindi')">हिंदी</button>
+        </div>
+      </div>
+
+      <button onclick="resetAllStats()" style="width:100%;padding:13px;border-radius:16px;background:#FEF2F2;border:1.5px solid #FECACA;color:#DC2626;font-size:12.5px;font-weight:800;">
+        <i class="fa-solid fa-rotate-left" style="margin-right:6px;"></i>Reset Stats &amp; Progress
+      </button>
+    </main>
+
+    <!-- SESSION ENDED OVERLAY (TRIGGERED ON WRONG ANSWER) -->
+    <div id="sessionEndedOverlay" class="overlay-backdrop hidden">
+      <div class="session-ended-card">
+        <div style="text-align:center;">
+          <div style="width:54px;height:54px;border-radius:18px;background:#FEF2F2;border:2px solid #EF4444;color:#EF4444;font-size:24px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </div>
+          <h2 style="margin:0;font-size:20px;font-weight:800;color:#991B1B;">Session Ended!</h2>
+          <p style="margin:4px 0 0;font-size:12px;font-weight:700;color:#6B7280;">One wrong answer ends the live streak. Review &amp; retry!</p>
+        </div>
+
+        <div class="se-stats-grid">
+          <div class="se-stat"><div id="seScore" class="se-val" style="color:var(--brand-500);">0</div><div class="se-lbl">Session Pts</div></div>
+          <div class="se-stat"><div id="seAnswered" class="se-val">0</div><div class="se-lbl">Answered</div></div>
+          <div class="se-stat"><div id="seAcc" class="se-val" style="color:#059669;">0%</div><div class="se-lbl">Accuracy</div></div>
+        </div>
+
+        <div id="seCorrectReveal" class="premium-exp-card wrong-style" style="margin-top:0;"></div>
+
+        <div class="se-btn-stack">
+          <button class="btn-navy" onclick="askAIFromSessionEnd()">
+            <i class="fa-solid fa-wand-magic-sparkles" style="color:#FFE047;"></i><span>Ask AI (Detailed Explanation)</span>
+          </button>
+          <button class="btn-primary" onclick="tryAgainImmediately()">
+            <i class="fa-solid fa-rotate-right"></i><span>Try Again Immediately</span>
+          </button>
+          <button class="btn-outline" onclick="saveToRetryQueueAndClose()">
+            <i class="fa-solid fa-bookmark" style="color:var(--brand-500);"></i><span>Retry Later (Save to Retry Queue)</span>
+          </button>
+          <button class="btn-outline" style="border-color:#D1D5DB;color:#4B5563;" onclick="startNewSession()">
+            <i class="fa-solid fa-play"></i><span>Start New Session</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="Quiz" onclick="switchTab('Quiz')">
+        <i class="fa-solid fa-bolt"></i><span>Quiz</span>
+      </button>
+      <button class="nav-btn" data-tab="Scoreboard" onclick="switchTab('Scoreboard')">
+        <i class="fa-solid fa-trophy"></i><span>Scoreboard</span>
+      </button>
+      <button class="nav-btn" data-tab="AI" onclick="switchTab('AI')">
+        <i class="fa-solid fa-wand-magic-sparkles"></i><span>Ask AI</span>
+      </button>
+      <button class="nav-btn" data-tab="Profile" onclick="switchTab('Profile')">
+        <i class="fa-solid fa-user"></i><span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script>
+    // ==================== 2026 INDIA & GLOBAL EXAM CONFIG ====================
+    const EXAMS_2026 = [
+      { id: 'Trending Daily 2026', label: 'Trending Daily 2026', subjects: ['All', 'Current Affairs 2026', 'GK/GS', 'Maths', 'Reasoning', 'English', 'Hindi', 'Computer'] },
+      { id: 'SSC CGL/CHSL 2026', label: 'SSC CGL/CHSL 2026', subjects: ['All', 'Maths', 'Reasoning', 'English', 'GK/GS', 'Computer'] },
+      { id: 'IBPS/SBI 2026', label: 'IBPS/SBI 2026', subjects: ['All', 'Quantitative/Verbal', 'Reasoning', 'English', 'Current Affairs 2026', 'Computer'] },
+      { id: 'RRB Railways 2026', label: 'RRB Railways 2026', subjects: ['All', 'Maths', 'Reasoning', 'GK/GS', 'Current Affairs 2026', 'Computer'] },
+      { id: 'UPSC/State PSC 2026', label: 'UPSC/State PSC 2026', subjects: ['All', 'GK/GS', 'Current Affairs 2026', 'Quantitative/Verbal'] },
+      { id: 'RPSC / Raj CET 2026', label: 'RPSC / Raj CET 2026', subjects: ['All', 'GK/GS', 'Hindi', 'Reasoning', 'Maths', 'Computer', 'Current Affairs 2026'] },
+      { id: 'Police & Defence 2026', label: 'Police & Defence 2026', subjects: ['All', 'Reasoning', 'Maths', 'GK/GS', 'Hindi', 'Current Affairs 2026'] },
+      { id: 'Global (GRE/GMAT/SAT/IELTS)', label: 'Global (GRE/GMAT/SAT/IELTS)', subjects: ['All', 'Quantitative/Verbal', 'English', 'Reasoning'] }
+    ];
+
+    // Pre-loaded Rich 2026 Trending Daily & Exam MCQs
+    const SEED_QUIZZES = [
+      {
+        id: 't26_1', exam: 'Trending Daily 2026', subject: 'Current Affairs 2026', points: 10,
+        question: 'Under India\'s digital public infrastructure expansion in 2026, which body governs UPI and RuPay interoperability?',
+        options: ['SEBI', 'NPCI', 'TRAI', 'IRDAI'], answer: 1,
+        explanation: '==NPCI (National Payments Corporation of India)== operates UPI, RuPay, and IMPS.\n• 2026 Exam Tip: Remember UPI global expansion now connects multiple countries across Asia and Europe.'
+      },
+      {
+        id: 't26_2', exam: 'SSC CGL/CHSL 2026', subject: 'Maths', points: 10,
+        question: 'Two successive discounts of 25% and 20% are equivalent to a single discount of:',
+        options: ['35%', '40%', '45%', '38%'], answer: 1,
+        explanation: 'Formula: ==Net Discount = (a + b - ab/100)%==\n• Step 1: 25 + 20 = 45\n• Step 2: (25 × 20)/100 = 5\n• Answer: 45 - 5 = ==40%==.'
+      },
+      {
+        id: 't26_3', exam: 'IBPS/SBI 2026', subject: 'Reasoning', points: 10,
+        question: 'Find the next number in the 2026 Prelims pattern series: 4, 9, 19, 39, 79, ?',
+        options: ['149', '159', '169', '158'], answer: 1,
+        explanation: 'Pattern: ==Next = (Previous × 2) + 1==\n• 4×2+1 = 9 | 9×2+1 = 19 | 19×2+1 = 39 | 39×2+1 = 79\n• Therefore: 79×2+1 = ==159==.'
+      },
+      {
+        id: 't26_4', exam: 'Global (GRE/GMAT/SAT/IELTS)', subject: 'Quantitative/Verbal', points: 10,
+        question: 'Choose the word most nearly OPPOSITE in meaning to "EPHEMERAL":',
+        options: ['Fleeting', 'Perpetual', 'Brief', 'Transient'], answer: 1,
+        explanation: '==Ephemeral== means lasting for a very short time.\n• Synonyms: Fleeting, Brief, Transient.\n• Exact Antonym: ==Perpetual== (never-ending / permanent).'
+      },
+      {
+        id: 't26_5', exam: 'RPSC / Raj CET 2026', subject: 'Hindi', points: 10,
+        question: '"सूर्योदय" शब्द में कौन सी संधि है?',
+        options: ['दीर्घ संधि', 'गुण स्वर संधि', 'वृद्धि संधि', 'यण संधि'], answer: 1,
+        explanation: 'सूर्य + उदय = सूर्योदय।\n• नियम: ==अ/आ + उ/ऊ = ओ==\n• इसलिए यह ==गुण स्वर संधि== का उदाहरण है।'
+      },
+      {
+        id: 't26_6', exam: 'UPSC/State PSC 2026', subject: 'GK/GS', points: 10,
+        question: 'Which Article of the Indian Constitution guarantees Right to Equality before Law?',
+        options: ['Article 14', 'Article 19', 'Article 21', 'Article 32'], answer: 0,
+        explanation: '==Article 14== guarantees Equality before the Law and Equal Protection of the Laws.\n• Art. 19 = Freedoms | Art. 21 = Life & Liberty | Art. 32 = Constitutional Remedies.'
+      },
+      {
+        id: 't26_7', exam: 'RRB Railways 2026', subject: 'Maths', points: 10,
+        question: 'A 180 m long train crosses an electric pole in 9 seconds. What is its speed in km/hr?',
+        options: ['64 km/hr', '72 km/hr', '80 km/hr', '60 km/hr'], answer: 1,
+        explanation: 'Speed = Distance / Time = 180 / 9 = ==20 m/s==.\n• Convert to km/hr by multiplying by ==18/5==:\n• 20 × 18/5 = ==72 km/hr==.'
+      },
+      {
+        id: 't26_8', exam: 'SSC CGL/CHSL 2026', subject: 'English', points: 10,
+        question: 'Select the correct option: "Neither the teacher nor the students ____ present today."',
+        options: ['is', 'are', 'was', 'has'], answer: 1,
+        explanation: 'Grammar Rule: ==With "Neither...nor", the verb agrees with the NEAREST subject==.\n• Nearest subject is "students" (plural), so the correct verb is ==are==.'
+      },
+      {
+        id: 't26_9', exam: 'Police & Defence 2026', subject: 'GK/GS', points: 10,
+        question: 'Where is the headquarters of the Indian Space Research Organisation (ISRO)?',
+        options: ['Hyderabad', 'New Delhi', 'Bengaluru', 'Sriharikota'], answer: 2,
+        explanation: '==ISRO Headquarters is in Bengaluru, Karnataka==.\n• Launch center: Satish Dhawan Space Centre, Sriharikota (Andhra Pradesh).'
+      },
+      {
+        id: 't26_10', exam: 'SSC CGL/CHSL 2026', subject: 'Computer', points: 10,
+        question: 'Which protocol is used for secure encrypted web browsing?',
+        options: ['HTTP', 'FTP', 'HTTPS', 'SMTP'], answer: 2,
+        explanation: '==HTTPS (HyperText Transfer Protocol Secure)== encrypts data using SSL/TLS.\n• SMTP = Email sending | FTP = File transfer.'
+      },
+      {
+        id: 't26_11', exam: 'Global (GRE/GMAT/SAT/IELTS)', subject: 'Quantitative/Verbal', points: 10,
+        question: 'If 3x + 7 = 22, what is the value of 6x - 4?',
+        options: ['26', '28', '30', '24'], answer: 0,
+        explanation: 'Step 1: 3x = 22 - 7 = 15 → ==x = 5==.\n• Step 2: 6(5) - 4 = 30 - 4 = ==26==.'
+      },
+      {
+        id: 't26_12', exam: 'RPSC / Raj CET 2026', subject: 'GK/GS', points: 10,
+        question: 'Which city in Rajasthan is popularly known as the "Sun City"?',
+        options: ['Jaipur', 'Udaipur', 'Jodhpur', 'Jaisalmer'], answer: 2,
+        explanation: '==Jodhpur is known as the Sun City (and Blue City)==.\n• Jaipur = Pink City | Udaipur = City of Lakes | Jaisalmer = Golden City.'
+      }
+    ];
+
+    // ==================== STATE ====================
+    const STORE_KEY = 'studysetu_2026_state_v1';
+    const defaultState = {
+      userName: 'Student',
+      lang: 'English',
+      points: 0,
+      attempted: 0,
+      correct: 0,
+      wrong: 0,
+      streak: 0,
+      bestStreak: 0,
+      selectedExam: 'Trending Daily 2026',
+      selectedSubject: 'All',
+      currentIdx: 0,
+      quizzes: SEED_QUIZZES,
+      retryQueue: []
+    };
+
+    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORE_KEY) || '{}'));
+    if (!Array.isArray(state.quizzes) || !state.quizzes.length) state.quizzes = SEED_QUIZZES;
+    if (!Array.isArray(state.retryQueue)) state.retryQueue = [];
+
+    // Live Session State (resets on Session End)
+    let sessionScore = 0;
+    let sessionAnswered = 0;
+    let sessionCorrect = 0;
+    let activeQuestion = null;
+    let chosenOption = null; // null | 0..3
+    let isWrongEnding = false;
+    let isAutoGenerating = false;
+    let pendingAttachment = null;
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // Strict Cleaner & Multi-Color Renderer for AI Tutor & Quiz Explanations
+    function formatPremiumAI(rawText) {
+      if (!rawText) return '';
+      let t = String(rawText);
+
+      // 1. Strip/convert ALL raw LaTeX symbols so zero backslashes ever appear
+      t = t
+        .replace(/\\\[/g, '\n')
+        .replace(/\\\]/g, '\n')
+        .replace(/\\\(/g, '')
+        .replace(/\\\)/g, '')
+        .replace(/\\left/g, '')
+        .replace(/\\right/g, '')
+        .replace(/\\times/g, '×')
+        .replace(/\\div/g, '÷')
+        .replace(/\\%/g, '%')
+        .replace(/\\text\{([^{}]*)\}/g, '$1')
+        .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1 ÷ $2)')
+        .replace(/\\([a-zA-Z]+)/g, '')
+        .replace(/\\/g, '');
+
+      // 2. Escape HTML safely while preserving our 4 marker tags
+      t = escHtml(t);
+
+      // Note: escHtml turns < and > into &lt; and &gt;, so match escaped <<...>>
+      t = t
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/==([\s\S]+?)==/g, '<span class="hl-yellow">$1</span>')
+        .replace(/&lt;&lt;([\s\S]+?)&gt;&gt;/g, '<span class="hl-blue">$1</span>')
+        .replace(/\{\{([\s\S]+?)\}\}/g, '<span class="hl-green">$1</span>')
+        .replace(/\[\[([\s\S]+?)\]\]/g, '<span class="hl-orange">$1</span>');
+
+      // 3. Convert lines into clean bullet rows & soft-tinted section cards
+      const lines = t.split(/\r?\n/);
+      const out = [];
+      let openSec = false;
+
+      const closeSec = () => {
+        if (openSec) {
+          out.push('</div>');
+          openSec = false;
+        }
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        // Detect Section Headers (English & Hindi)
+        if (/^(Formula|सूत्र)/i.test(line)) {
+          closeSec();
+          out.push(`<div class="ai-sec-card sec-formula"><div class="ai-sec-title"><i class="fa-solid fa-square-root-variable" style="color:#CA8A04;"></i>${line.replace(/:$/, '')}</div>`);
+          openSec = true;
+          continue;
+        }
+        if (/^(Step-by-Step|Solution|Explanation|विस्तृत समाधान|हल|गणितीय समीकरण|दिया गया|Given)/i.test(line)) {
+          closeSec();
+          out.push(`<div class="ai-sec-card sec-steps"><div class="ai-sec-title"><i class="fa-solid fa-list-check" style="color:#1D4ED8;"></i>${line.replace(/:$/, '')}</div>`);
+          openSec = true;
+          continue;
+        }
+        if (/^(2026 Exam|Exam Tip|Pattern Tip|परीक्षा टिप)/i.test(line)) {
+          closeSec();
+          out.push(`<div class="ai-sec-card sec-tip"><div class="ai-sec-title"><i class="fa-solid fa-lightbulb" style="color:#EA580C;"></i>${line.replace(/:$/, '')}</div>`);
+          openSec = true;
+          continue;
+        }
+        if (/^(Correct Answer|Correct Option|Final Answer|सही उत्तर|Key Takeaway)/i.test(line)) {
+          closeSec();
+          out.push(`<div class="ai-sec-card sec-ans"><div class="ai-sec-title"><i class="fa-solid fa-circle-check" style="color:#15803D;"></i>${line.replace(/:$/, '')}</div>`);
+          openSec = true;
+          continue;
+        }
+
+        // Convert leading raw dashes/asterisks into styled bullet cards
+        if (/^[-*•]\s+/.test(line)) {
+          const clean = line.replace(/^[-*•]\s+/, '');
+          out.push(`<div class="ai-bullet-row"><span class="ai-bullet-dot"></span><span>${clean}</span></div>`);
+        } else {
+          out.push(`<div style="margin:3px 0;">${line}</div>`);
+        }
+      }
+      closeSec();
+
+      return out.join('');
+    }
+
+    // Backwards-compatible alias used across quiz cards & overlays
+    function formatHighlight(text) {
+      return formatPremiumAI(text);
+    }
+
+    // ==================== COHERE AI ====================
+    async function invokeCohere(messages) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 35000);
+      try {
+        const res = await fetch(REACT_AI_CONFIG.endpoint, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${REACT_AI_CONFIG.apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ model: REACT_AI_CONFIG.model, messages, max_tokens: 1800, temperature: 0.45 }),
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        return data.choices?.[0]?.message?.content || '';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // ==================== SCOREBOARD (#1 TO #1000) ====================
+    const FIRST = ['Aarav', 'Priya', 'Rohan', 'Ananya', 'Vikram', 'Neha', 'Aditya', 'Kavya', 'Rahul', 'Sneha', 'Arjun', 'Pooja', 'Karan', 'Meera', 'Siddharth', 'Divya', 'Harsh', 'Riya', 'Nikhil', 'Sakshi'];
+    const LAST = ['Sharma', 'Verma', 'Singh', 'Patel', 'Meena', 'Yadav', 'Gupta', 'Jain', 'Rathore', 'Kumar', 'Choudhary', 'Agarwal', 'Bhatt', 'Joshi', 'Mishra'];
+
+    function buildLeaderboard() {
+      const list = [];
+      for (let i = 0; i < 999; i++) {
+        list.push({
+          name: `${FIRST[(i * 7) % FIRST.length]} ${LAST[(i * 11) % LAST.length]}`,
+          points: Math.max(10, Math.round(2800 - i * 2.75)),
+          acc: Math.max(50, Math.min(98, 97 - Math.floor(i / 28))),
+          isMe: false
+        });
+      }
+      const myAcc = state.attempted ? Math.round((state.correct / state.attempted) * 100) : 0;
+      list.push({ name: state.userName || 'Student', points: state.points, acc: myAcc, isMe: true });
+      list.sort((a, b) => b.points - a.points || (b.isMe ? -1 : 1));
+      list.forEach((p, idx) => p.rank = idx + 1);
+      return list;
+    }
+
+    function updateHeaderAndStats() {
+      const lb = buildLeaderboard();
+      const me = lb.find(p => p.isMe);
+      const acc = state.attempted ? Math.round((state.correct / state.attempted) * 100) : 0;
+
+      document.getElementById('hdrPoints').textContent = state.points;
+      document.getElementById('hdrRank').textContent = me.rank;
+      document.getElementById('hdrStreak').textContent = state.streak;
+      document.getElementById('sessScoreLbl').textContent = `${sessionScore} pts`;
+
+      document.getElementById('profAvatar').textContent = (state.userName || 'S')[0].toUpperCase();
+      document.getElementById('profName').textContent = state.userName || 'Student';
+      document.getElementById('profExam').textContent = state.selectedExam;
+      document.getElementById('stPoints').textContent = state.points;
+      document.getElementById('stRank').textContent = '#' + me.rank;
+      document.getElementById('stStreak').textContent = state.bestStreak + ' 🔥';
+      document.getElementById('stAccuracy').textContent = acc + '%';
+      renderRetryQueue();
+    }
+
+    function renderScoreboard() {
+      const lb = buildLeaderboard();
+      const me = lb.find(p => p.isMe);
+      document.getElementById('myRankBanner').innerHTML = `
+        <div>
+          <div style="font-size:10px;opacity:.85;font-weight:800;text-transform:uppercase;">Your Live Rank (2026)</div>
+          <div style="font-size:20px;font-weight:800;">#${me.rank}</div>
+        </div>
+        <div style="text-align:right;font-size:11.5px;font-weight:800;line-height:1.5;">
+          <div>Points: <span style="color:#FFE047;">${me.points}</span></div>
+          <div>Accuracy: ${me.acc}%</div>
+        </div>`;
+
+      const [p1, p2, p3] = lb;
+      document.getElementById('podiumWrap').innerHTML = `
+        <div class="podium-card">
+          <div style="font-size:14px;">🥈</div>
+          <div class="podium-avatar" style="background:#64748B;">${escHtml(p2.name[0])}</div>
+          <div style="font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p2.name)}</div>
+          <div style="font-size:11px;font-weight:800;color:var(--brand-500);">${p2.points} pts</div>
+        </div>
+        <div class="podium-card p1">
+          <div style="font-size:16px;">👑</div>
+          <div class="podium-avatar" style="background:#F59E0B;width:50px;height:50px;">${escHtml(p1.name[0])}</div>
+          <div style="font-size:11.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p1.name)}</div>
+          <div style="font-size:12px;font-weight:800;color:#B45309;">${p1.points} pts</div>
+        </div>
+        <div class="podium-card">
+          <div style="font-size:14px;">🥉</div>
+          <div class="podium-avatar" style="background:#B45309;">${escHtml(p3.name[0])}</div>
+          <div style="font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p3.name)}</div>
+          <div style="font-size:11px;font-weight:800;color:var(--brand-500);">${p3.points} pts</div>
+        </div>`;
+
+      document.getElementById('leaderboardList').innerHTML = lb.slice(3).map(p => `
+        <div class="lb-row ${p.isMe ? 'is-me' : ''}" id="${p.isMe ? 'myLbRow' : ''}">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="width:36px;font-weight:800;flex-shrink:0;">#${p.rank}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.name)} ${p.isMe ? '(You)' : ''}</span>
+          </div>
+          <span style="color:${p.isMe ? 'var(--brand-500)' : 'var(--navy-900)'};font-weight:800;flex-shrink:0;">${p.points} pts</span>
+        </div>`).join('');
+    }
+
+    function scrollToMyRank() {
+      const el = document.getElementById('myLbRow');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      else showToast('You are in the Top 3 Podium! 🏆');
+    }
+
+    // ==================== EXAM & SUBJECT SELECTOR ====================
+    function renderExamPills() {
+      document.getElementById('examPills').innerHTML = EXAMS_2026.map(ex =>
+        `<button class="exam-pill ${state.selectedExam === ex.id ? 'active' : ''}" onclick="selectExam('${ex.id}')">${ex.label}</button>`
+      ).join('');
+    }
+
+    function renderSubjectPills() {
+      const examObj = EXAMS_2026.find(e => e.id === state.selectedExam) || EXAMS_2026[0];
+      document.getElementById('subjectPills').innerHTML = examObj.subjects.map(sub =>
+        `<button class="sub-pill ${state.selectedSubject === sub ? 'active' : ''}" onclick="selectSubject('${sub}')">${sub}</button>`
+      ).join('');
+    }
+
+    function selectExam(examId) {
+      state.selectedExam = examId;
+      state.selectedSubject = 'All';
+      state.currentIdx = 0;
+      chosenOption = null;
+      isWrongEnding = false;
+      saveState();
+      renderExamPills();
+      renderSubjectPills();
+      renderQuizCard();
+      updateHeaderAndStats();
+      autoGenerateSilent();
+    }
+
+    function selectSubject(sub) {
+      state.selectedSubject = sub;
+      state.currentIdx = 0;
+      chosenOption = null;
+      isWrongEnding = false;
+      saveState();
+      renderSubjectPills();
+      renderQuizCard();
+      if (getQueue().length < 2) autoGenerateSilent();
+    }
+
+    function getQueue() {
+      return state.quizzes.filter(q => {
+        const examMatch = state.selectedExam === 'Trending Daily 2026' || q.exam === state.selectedExam;
+        const subMatch = state.selectedSubject === 'All' || q.subject === state.selectedSubject;
+        return examMatch && subMatch;
+      });
+    }
+
+    // ==================== STRICT LIVE QUIZ ENGINE ====================
+    function renderQuizCard() {
+      const queue = getQueue();
+      const wrap = document.getElementById('liveQuizCard');
+      if (!queue.length) {
+        activeQuestion = null;
+        wrap.innerHTML = `<div class="quiz-card" style="text-align:center;"><span class="ai-dot"></span><div style="margin-top:8px;font-size:13px;font-weight:800;">Auto-generating 2026 ${escHtml(state.selectedExam)} questions...</div></div>`;
+        autoGenerateSilent();
+        return;
+      }
+
+      if (state.currentIdx >= queue.length) state.currentIdx = 0;
+      activeQuestion = queue[state.currentIdx];
+      const q = activeQuestion;
+      const isAnswered = chosenOption !== null;
+      const isRight = isAnswered && chosenOption === q.answer;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      wrap.innerHTML = `
+        <div class="quiz-card">
+          <div class="quiz-badges">
+            <div class="badge-group">
+              <span class="q-badge exam">${escHtml(q.exam)}</span>
+              <span class="q-badge">${escHtml(q.subject)}</span>
+            </div>
+            <span class="q-pts-badge">+${q.points || 10} pts</span>
+          </div>
+
+          <h2 class="question-text">${escHtml(q.question)}</h2>
+
+          <div class="options-list">
+            ${q.options.map((opt, idx) => {
+              let cls = 'opt-btn';
+              if (isAnswered) {
+                if (idx === q.answer) cls += ' correct';
+                else if (idx === chosenOption && !isRight) cls += ' wrong';
+              }
+              return `
+                <button class="${cls}" ${isAnswered ? 'disabled' : ''} onclick="submitAnswer(${idx})">
+                  <span class="opt-letter">${letters[idx]}</span>
+                  <span style="flex:1;">${escHtml(opt)}</span>
+                  ${isAnswered && idx === q.answer ? '<i class="fa-solid fa-circle-check" style="color:#10B981;font-size:16px;"></i>' : ''}
+                  ${isAnswered && idx === chosenOption && !isRight ? '<i class="fa-solid fa-circle-xmark" style="color:#EF4444;font-size:16px;"></i>' : ''}
+                </button>`;
+            }).join('')}
+          </div>
+
+          ${isAnswered && isRight ? `
+            <div class="premium-exp-card">
+              <div class="exp-heading" style="color:#065F46;">
+                <span>✅ RIGHT! +${q.points || 10} Points</span>
+                <span class="q-badge" style="background:#ECFDF5;color:#065F46;border-color:#10B981;">2026 Pattern</span>
+              </div>
+              <div class="exp-body">${formatHighlight(q.explanation)}</div>
+            </div>
+          ` : ''}
+
+          <!-- STRICTLY LOCKED BUTTONS BEFORE ANSWERING -->
+          <div class="quiz-actions">
+            <button class="btn-navy ${!isAnswered ? 'btn-locked' : ''}" ${!isAnswered ? 'disabled' : ''} onclick="openAIExplanationForActive()">
+              <i class="fa-solid ${isAnswered ? 'fa-wand-magic-sparkles' : 'fa-lock'}"></i>
+              <span>${isAnswered ? 'Ask AI (Detailed)' : 'Ask AI Locked'}</span>
+            </button>
+            <button class="btn-primary ${!isRight ? 'btn-locked' : ''}" ${!isRight ? 'disabled' : ''} onclick="nextQuestion()">
+              <span>${isRight ? 'Next Question' : 'Answer to Unlock'}</span>
+              <i class="fa-solid ${isRight ? 'fa-arrow-right' : 'fa-lock'}"></i>
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function submitAnswer(optIdx) {
+      if (!activeQuestion || chosenOption !== null) return;
+      chosenOption = optIdx;
+      state.attempted += 1;
+      sessionAnswered += 1;
+
+      if (optIdx === activeQuestion.answer) {
+        const pts = activeQuestion.points || 10;
+        state.correct += 1;
+        state.points += pts;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        sessionScore += pts;
+        sessionCorrect += 1;
+        saveState();
+        updateHeaderAndStats();
+        renderQuizCard();
+        showToast(`✅ RIGHT! +${pts} pts`);
+      } else {
+        state.wrong += 1;
+        state.streak = 0;
+        isWrongEnding = true;
+        saveState();
+        updateHeaderAndStats();
+        renderQuizCard();
+        setTimeout(() => openSessionEndedOverlay(), 320);
+      }
+    }
+
+    function nextQuestion() {
+      if (chosenOption === null || !activeQuestion || chosenOption !== activeQuestion.answer) return;
+      const queue = getQueue();
+      state.currentIdx = (state.currentIdx + 1) % Math.max(1, queue.length);
+      chosenOption = null;
+      saveState();
+      renderQuizCard();
+      if (state.currentIdx >= queue.length - 3) autoGenerateSilent();
+    }
+
+    // ==================== SESSION ENDED OVERLAY ====================
+    function openSessionEndedOverlay() {
+      const q = activeQuestion;
+      if (!q) return;
+      const letters = ['A', 'B', 'C', 'D'];
+      const sAcc = sessionAnswered ? Math.round((sessionCorrect / sessionAnswered) * 100) : 0;
+
+      document.getElementById('seScore').textContent = sessionScore;
+      document.getElementById('seAnswered').textContent = sessionAnswered;
+      document.getElementById('seAcc').textContent = sAcc + '%';
+      document.getElementById('seCorrectReveal').innerHTML = `
+        <div class="exp-heading" style="color:#991B1B;">
+          <span>❌ Correct Answer: ${letters[q.answer]}</span>
+        </div>
+        <div class="exp-body" style="font-size:12.5px;">${escHtml(q.options[q.answer])}\n\n${formatHighlight(q.explanation)}</div>
+      `;
+      document.getElementById('sessionEndedOverlay').classList.remove('hidden');
+    }
+
+    function tryAgainImmediately() {
+      document.getElementById('sessionEndedOverlay').classList.add('hidden');
+      chosenOption = null;
+      isWrongEnding = false;
+      renderQuizCard();
+    }
+
+    function saveToRetryQueueAndClose() {
+      if (activeQuestion && !state.retryQueue.some(item => item.id === activeQuestion.id)) {
+        state.retryQueue.unshift(activeQuestion);
+        saveState();
+        updateHeaderAndStats();
+      }
+      document.getElementById('sessionEndedOverlay').classList.add('hidden');
+      startNewSession();
+      showToast('Saved to Retry Queue in Profile!');
+    }
+
+    function startNewSession() {
+      document.getElementById('sessionEndedOverlay').classList.add('hidden');
+      sessionScore = 0; sessionAnswered = 0; sessionCorrect = 0;
+      chosenOption = null; isWrongEnding = false;
+      const queue = getQueue();
+      state.currentIdx = (state.currentIdx + 1) % Math.max(1, queue.length);
+      saveState();
+      updateHeaderAndStats();
+      renderQuizCard();
+    }
+
+    function askAIFromSessionEnd() {
+      document.getElementById('sessionEndedOverlay').classList.add('hidden');
+      openAIExplanationForActive();
+    }
+
+    // ==================== SILENT BACKGROUND COHERE AI GENERATOR ====================
+    async function autoGenerateSilent() {
+      if (isAutoGenerating) return;
+      isAutoGenerating = true;
+      const badge = document.getElementById('autoAiStatus');
+      if (badge) badge.innerHTML = `<span class="ai-dot"></span><span>Updating...</span>`;
+
+      const topic = state.selectedSubject === 'All' ? state.selectedExam : `${state.selectedExam} - ${state.selectedSubject}`;
+      const prompt = `Generate 4 fresh, accurate 2026 new pattern MCQs for "${topic}" in ${state.lang}.
+Return ONLY a valid JSON array with no extra text:
+[{"exam":"${state.selectedExam}","subject":"Maths","points":10,"question":"...","options":["A","B","C","D"],"answer":0,"explanation":"Step-by-step explanation with ==important facts highlighted=="}]`;
+
+      try {
+        const raw = await invokeCohere([
+          { role: 'system', content: 'You are an expert 2026 India & Global competitive exam question setter. Return ONLY valid JSON arrays.' },
+          { role: 'user', content: prompt }
+        ]);
+        const match = raw.match(/\[[\s\S]*\]/);
+        if (match) {
+          const items = JSON.parse(match[0]);
+          if (Array.isArray(items) && items.length) {
+            items.forEach((it, idx) => {
+              state.quizzes.push({
+                id: 'ai26_' + Date.now() + '_' + idx,
+                exam: state.selectedExam,
+                subject: state.selectedSubject !== 'All' ? state.selectedSubject : (it.subject || 'GK/GS'),
+                points: 10,
+                question: it.question,
+                options: Array.isArray(it.options) && it.options.length === 4 ? it.options : ['A', 'B', 'C', 'D'],
+                answer: Number.isInteger(it.answer) ? it.answer : 0,
+                explanation: it.explanation || 'Review this 2026 exam concept carefully.'
+              });
+            });
+            saveState();
+            if (!activeQuestion) renderQuizCard();
+          }
+        }
+      } catch (e) {
+        // Silent fallback: keep pre-loaded quizzes running smoothly
+      } finally {
+        isAutoGenerating = false;
+        if (badge) badge.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles" style="color:#FF6B2C;"></i><span>Auto-AI 2026</span>`;
+      }
+    }
+
+    // ==================== PREMIUM AI TAB + PHOTO / PDF ====================
+    function openAIExplanationForActive() {
+      if (!activeQuestion) return;
+      const q = activeQuestion;
+      switchTab('AI');
+      const prompt = `Give a clean, bold, accurate, structured explanation for this ${q.exam} (${q.subject}) 2026 question.
+Strictly use these section headers:
+Given:
+Formula:
+Step-by-Step Solution:
+2026 Exam Tip:
+Correct Answer:
+
+Rules:
+- NEVER use LaTeX (no \\(, \\[, \\frac, \\text, \\times) and NEVER use raw dashes (-).
+- Use plain symbols (×, ÷, =, %) and highlight key facts with ==...==, steps with <<...>>, final verified answer with {{...}}, and exam tips with [[...]].
+- Double-check all arithmetic so the calculated answer matches the Correct Option. If any quiz option has a discrepancy, clearly state the verified mathematical result inside {{...}}.
+
+Question: ${q.question}
+Options: A) ${q.options[0]} | B) ${q.options[1]} | C) ${q.options[2]} | D) ${q.options[3]}
+Listed Correct Option: ${['A','B','C','D'][q.answer]}) ${q.options[q.answer]}`;
+      sendPromptToAI(prompt, `Explain: "${q.question}"`, true);
+    }
+
+    async function handleAttachment(event, source) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      const wrap = document.getElementById('attachPreview');
+      wrap.classList.remove('hidden');
+
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        wrap.innerHTML = `<div class="attach-preview-card"><div class="attach-thumb"><i class="fa-solid fa-circle-notch fa-spin"></i></div><div style="font-size:12px;font-weight:800;">Extracting PDF text...</div></div>`;
+        try {
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          let txt = '';
+          for (let i = 1; i <= Math.min(pdf.numPages, 6); i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            txt += content.items.map(it => it.str).join(' ') + '\n';
+          }
+          pendingAttachment = { type: 'pdf', name: file.name, text: txt.trim() };
+          wrap.innerHTML = `
+            <div class="attach-preview-card">
+              <div class="attach-thumb"><i class="fa-solid fa-file-pdf"></i></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(file.name)}</div>
+                <div style="font-size:10.5px;color:#6B7280;">${txt.trim() ? txt.trim().length + ' chars ready' : 'Scanned PDF — type question text'}</div>
+              </div>
+              <button type="button" onclick="clearAttachment()" style="color:#DC2626;font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>`;
+        } catch {
+          pendingAttachment = { type: 'pdf', name: file.name, text: '' };
+          wrap.innerHTML = `<div class="attach-preview-card"><div class="attach-thumb"><i class="fa-solid fa-file-pdf"></i></div><div style="flex:1;font-size:11px;font-weight:700;">PDF attached (paste text to solve).</div><button type="button" onclick="clearAttachment()"><i class="fa-solid fa-xmark"></i></button></div>`;
+        }
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingAttachment = { type: 'image', name: file.name || 'Question Photo', dataUrl: reader.result };
+          wrap.innerHTML = `
+            <div class="attach-preview-card">
+              <img src="${reader.result}" class="attach-thumb" style="padding:0;" alt="preview" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:800;">${escHtml(pendingAttachment.name)}</div>
+                <div style="font-size:10.5px;color:#6B7280;">Type/speak question text &amp; tap Send</div>
+              </div>
+              <button type="button" onclick="clearAttachment()" style="color:#DC2626;font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>`;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function clearAttachment() {
+      pendingAttachment = null;
+      const w = document.getElementById('attachPreview');
+      w.innerHTML = ''; w.classList.add('hidden');
+    }
+
+    function handleAIChatSubmit(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('aiChatInput');
+      const q = inp.value.trim();
+      const att = pendingAttachment;
+      if (!q && !att) return;
+      inp.value = '';
+      clearAttachment();
+
+      let fullPrompt = q;
+      if (att?.type === 'pdf') {
+        fullPrompt = att.text
+          ? `PDF "${att.name}" content:\n${att.text.slice(0, 6000)}\n\nStudent request: ${q || 'Summarize key facts and solve questions step-by-step with ==highlights==.'}`
+          : `Student uploaded scanned PDF "${att.name}" with no selectable text. Briefly ask them to type the question text.`;
+      } else if (att?.type === 'image') {
+        fullPrompt = `Student uploaded question photo "${att.name}". Question text: ${q || '(Please ask student to type or speak the question from the photo)'}`;
+      }
+      sendPromptToAI(fullPrompt, q || (att?.type === 'pdf' ? `📄 ${att.name}` : `📷 ${att.name}`), true, att);
+    }
+
+    async function sendPromptToAI(promptText, displayUserText, isPremiumCard, att) {
+      const chat = document.getElementById('aiChatBox');
+      let uHtml = '';
+      if (att?.type === 'image') uHtml += `<img src="${att.dataUrl}" style="max-width:160px;border-radius:12px;display:block;margin-bottom:6px;" />`;
+      uHtml += escHtml(displayUserText);
+      chat.innerHTML += `<div class="bubble-user">${uHtml}</div>`;
+
+      const lid = 'ld_' + Date.now();
+      chat.innerHTML += `<div id="${lid}" class="bubble-ai premium-ai-card"><span class="ai-dot"></span> <span style="font-size:12px;font-weight:800;color:var(--brand-500);">Preparing bold 2026 explanation...</span></div>`;
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const reply = await invokeCohere([
+          { role: 'system', content: `You are StudySetu AI, an expert tutor for all India & Global 2026 competitive exams (${state.selectedExam}).
+CRITICAL FORMATTING RULES:
+1. NEVER output LaTeX (\\(, \\), \\[, \\], \\frac, \\text, \\times, \\div, \\left, \\right, \\%).
+2. NEVER output raw markdown dashes (-) as bullets.
+3. Use ONLY plain readable math symbols (×, ÷, =, +, −, %).
+4. Highlight important parts using these 4 tags:
+   - ==Key facts or formulas== (Yellow marker)
+   - <<Step-by-step reasoning>> (Blue marker)
+   - {{Correct final answer}} (Green marker)
+   - [[2026 Exam Pattern Tip]] (Orange marker)
+5. Double-check EVERY calculation before replying. If a listed quiz option contradicts the true mathematical result, explicitly show the verified result inside {{...}}.
+6. Use clean headings (Given:, Formula:, Step-by-Step Solution:, 2026 Exam Tip:, Correct Answer:) in ${state.lang}.` },
+          { role: 'user', content: promptText }
+        ]);
+        document.getElementById(lid).outerHTML = `<div class="bubble-ai ${isPremiumCard ? 'premium-ai-card' : ''}">${formatPremiumAI(reply)}</div>`;
+      } catch {
+        document.getElementById(lid).outerHTML = `<div class="bubble-ai">Could not connect to AI right now. Check your internet and try again.</div>`;
+      }
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // ==================== VOICE INPUT ====================
+    let activeRec = null;
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('aiMicBtn');
+      const inp = document.getElementById('aiChatInput');
+      if (!SR) { showToast('Voice input not supported in this browser'); return; }
+      if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; btn.classList.remove('listening'); return; }
+      const rec = new SR();
+      rec.lang = state.lang === 'Hindi' ? 'hi-IN' : 'en-IN';
+      rec.interimResults = true;
+      activeRec = rec; btn.classList.add('listening'); showToast('Listening... speak now');
+      rec.onresult = ev => { let t = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) t += ev.results[i][0].transcript; inp.value = t; };
+      rec.onerror = () => { btn.classList.remove('listening'); activeRec = null; };
+      rec.onend = () => { btn.classList.remove('listening'); activeRec = null; if (inp.value.trim()) handleAIChatSubmit(new Event('submit')); };
+      rec.start();
+    }
+
+    // ==================== RETRY QUEUE & PROFILE ====================
+    function renderRetryQueue() {
+      const badge = document.getElementById('retryCountBadge');
+      const list = document.getElementById('retryQueueList');
+      badge.textContent = state.retryQueue.length;
+      if (!state.retryQueue.length) {
+        list.innerHTML = `<div style="font-size:12px;color:#9CA3AF;font-weight:700;text-align:center;padding:8px;">No saved questions to retry yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.retryQueue.map((q, idx) => `
+        <div class="retry-item">
+          <div style="font-size:10.5px;font-weight:800;color:var(--brand-500);">${escHtml(q.exam)} · ${escHtml(q.subject)}</div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--navy-900);">${escHtml(q.question)}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-primary" style="flex:1;padding:8px;font-size:11.5px;" onclick="retryFromQueue(${idx})">Retry Now</button>
+            <button class="btn-outline" style="padding:8px 11px;font-size:11.5px;" onclick="removeFromQueue(${idx})"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`).join('');
+    }
+
+    function retryFromQueue(idx) {
+      const q = state.retryQueue[idx];
+      if (!q) return;
+      state.retryQueue.splice(idx, 1);
+      state.selectedExam = q.exam;
+      state.selectedSubject = q.subject;
+      if (!state.quizzes.some(x => x.id === q.id)) state.quizzes.unshift(q);
+      const queue = getQueue();
+      const foundIdx = queue.findIndex(x => x.id === q.id);
+      state.currentIdx = foundIdx >= 0 ? foundIdx : 0;
+      chosenOption = null;
+      saveState();
+      renderExamPills();
+      renderSubjectPills();
+      renderQuizCard();
+      updateHeaderAndStats();
+      switchTab('Quiz');
+    }
+
+    function removeFromQueue(idx) {
+      state.retryQueue.splice(idx, 1);
+      saveState();
+      renderRetryQueue();
+    }
+
+    function saveUserName() {
+      const val = document.getElementById('inputUserName').value.trim();
+      if (!val) return;
+      state.userName = val;
+      saveState();
+      updateHeaderAndStats();
+      showToast('Name saved ✓');
+    }
+
+    function setAppLang(lang) {
+      state.lang = lang;
+      saveState();
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      showToast(`Language set to ${lang}`);
+    }
+
+    function resetAllStats() {
+      state.points = 0; state.attempted = 0; state.correct = 0; state.wrong = 0;
+      state.streak = 0; state.bestStreak = 0; state.currentIdx = 0;
+      state.retryQueue = [];
+      sessionScore = 0; sessionAnswered = 0; sessionCorrect = 0; chosenOption = null;
+      saveState();
+      updateHeaderAndStats();
+      renderQuizCard();
+      showToast('All stats reset!');
+    }
+
+    function switchTab(tab) {
+      ['Quiz', 'Scoreboard', 'AI', 'Profile'].forEach(t => {
+        document.getElementById('tab' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'Scoreboard') renderScoreboard();
+      if (tab === 'Profile') updateHeaderAndStats();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    // ==================== BOOT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('headerLogo').innerHTML = window.STUDYSETU_LOGO_SVG;
+      document.getElementById('aiLogo').innerHTML = window.STUDYSETU_LOGO_SVG;
+      document.getElementById('inputUserName').value = state.userName || 'Student';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
+      renderExamPills();
+      renderSubjectPills();
+      renderQuizCard();
+      updateHeaderAndStats();
+      // Silently fetch fresh 2026 MCQs in the background right after boot
+      setTimeout(() => autoGenerateSilent(), 1200);
+    });
+  </script>
+</body>
+</html>
